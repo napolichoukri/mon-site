@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Sports Cars Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 65, 108, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .car-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .car-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .car-view {
+            height: 200px;
+            position: relative;
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+        
+        .car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .car-card:hover .car-image {
+            transform: scale(1.1);
+        }
+        
+        .car-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7));
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+        }
+        
+        .car-color {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        .car-details {
+            padding: 1.5rem;
+        }
+        
+        .car-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .car-price {
+            font-size: 1.2rem;
+            color: #ff4b2b;
+            font-weight: bold;
+        }
+        
+        .car-specs {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .spec {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .car-description {
+            opacity: 0.8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .view-btn {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .cars-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>3D Sports Cars Showcase</h1>
+        <p class="subtitle">Explore our collection of 20 premium sports cars with high-quality photos</p>
+    </header>
+    
+    <div class="container">
+        <div class="controls">
+            <button class="filter-btn active">All Cars</button>
+            <button class="filter-btn">Supercars</button>
+            <button class="filter-btn">Muscle Cars</button>
+            <button class="filter-btn">Luxury Sports</button>
+            <button class="filter-btn">Japanese</button>
+        </div>
+        
+        <div class="cars-grid" id="carsContainer">
+            <!-- Cars will be generated by JavaScript -->
+        </div>
+    </div>
+    
+    <footer>
+        <p>3D Sports Cars Showcase &copy; 2023 | All car models are for demonstration purposes only</p>
+    </footer>
+
+    <script>
+        // Car data with images and colors
+        const cars = [
+            {
+                id: 1,
+                name: "Ferrari F8 Tributo",
+                price: "$277,000",
+                specs: ["3.9L V8", "710 HP", "2.9s 0-60"],
+                description: "The F8 Tributo is the new mid-rear-engined sports car that represents the highest expression of the company's classic 8-cylinder engine.",
+                type: "supercar",
+                color: "#FF2800",
+                image: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 2,
+                name: "Lamborghini Huracán",
+                price: "$261,274",
+                specs: ["5.2L V10", "631 HP", "2.5s 0-60"],
+                description: "The Huracán combines the technologies from the Lamborghini Squadra Corse with the extraordinary design of the Coupé.",
+                type: "supercar",
+                color: "#FFD700",
+                image: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 3,
+                name: "Porsche 911 Turbo S",
+                price: "$207,000",
+                specs: ["3.8L Flat-6", "640 HP", "2.6s 0-60"],
+                description: "The 911 Turbo S models are the top-of-the-range models and are impressive in every situation with their power and efficiency.",
+                type: "supercar",
+                color: "#000000",
+                image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 4,
+                name: "McLaren 720S",
+                price: "$299,000",
+                specs: ["4.0L V8", "710 HP", "2.8s 0-60"],
+                description: "The 720S is designed, engineered and built to be more engaging, more exciting and more extreme than any McLaren before it.",
+                type: "supercar",
+                color: "#FF69B4",
+                image: "https://images.unsplash.com/photo-1627335050929-4d26137421d0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 5,
+                name: "Audi R8",
+                price: "$148,700",
+                specs: ["5.2L V10", "562 HP", "3.4s 0-60"],
+                description: "The Audi R8 combines a breathtaking design with breathtaking performance, thanks to its mid-mounted V10 engine.",
+                type: "supercar",
+                color: "#FFFFFF",
+                image: "https://images.unsplash.com/photo-1603587074812-5ae2d1c2d2b0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 6,
+                name: "Ford Mustang Shelby GT500",
+                price: "$73,995",
+                specs: ["5.2L V8", "760 HP", "3.3s 0-60"],
+                description: "The most powerful street-legal Ford ever built, with a supercharged V8 that delivers track-ready performance.",
+                type: "muscle",
+                color: "#004BA0",
+                image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1064&q=80"
+            },
+            {
+                id: 7,
+                name: "Chevrolet Corvette Z06",
+                price: "$85,000",
+                specs: ["5.5L V8", "670 HP", "2.6s 0-60"],
+                description: "The first production Corvette with a mid-engine design, delivering supercar performance at an attainable price.",
+                type: "muscle",
+                color: "#E4002B",
+                image: "https://images.unsplash.com/photo-1621135802920-133df287f89c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 8,
+                name: "Dodge Challenger SRT Hellcat",
+                price: "$60,095",
+                specs: ["6.2L V8", "717 HP", "3.6s 0-60"],
+                description: "The Challenger SRT Hellcat offers uncompromised performance with its supercharged HEMI engine.",
+                type: "muscle",
+                color: "#7F7F7F",
+                image: "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 9,
+                name: "Aston Martin Vantage",
+                price: "$142,000",
+                specs: ["4.0L V8", "503 HP", "3.6s 0-60"],
+                description: "The Vantage is a true sports car with a striking design and intense driving dynamics.",
+                type: "luxury",
+                color: "#00594F",
+                image: "https://images.unsplash.com/photo-1626668893636-4237657c4105?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 10,
+                name: "Mercedes-AMG GT",
+                price: "$115,900",
+                specs: ["4.0L V8", "523 HP", "3.7s 0-60"],
+                description: "The Mercedes-AMG GT combines breathtaking design with breathtaking performance.",
+                type: "luxury",
+                color: "#000000",
+                image: "https://images.unsplash.com/photo-1563720223485-884b8ce8b9db?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 11,
+                name: "BMW M8 Competition",
+                price: "$130,000",
+                specs: ["4.4L V8", "617 HP", "3.0s 0-60"],
+                description: "The BMW M8 Competition combines luxury, comfort and breathtaking performance in one package.",
+                type: "luxury",
+                color: "#1C69D4",
+                image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 12,
+                name: "Lexus LC 500",
+                price: "$93,050",
+                specs: ["5.0L V8", "471 HP", "4.4s 0-60"],
+                description: "The LC 500 coupe represents the future of Lexus design with its dramatic styling and exhilarating performance.",
+                type: "luxury",
+                color: "#6A0DAD",
+                image: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 13,
+                name: "Nissan GT-R Nismo",
+                price: "$210,740",
+                specs: ["3.8L V6", "600 HP", "2.5s 0-60"],
+                description: "The GT-R Nismo is the ultimate expression of Nissan's legendary supercar, with enhanced aerodynamics and performance.",
+                type: "japanese",
+                color: "#C0C0C0",
+                image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 14,
+                name: "Acura NSX",
+                price: "$157,500",
+                specs: ["3.5L V6 Hybrid", "573 HP", "2.9s 0-60"],
+                description: "The Acura NSX combines a twin-turbo V6 engine with three electric motors for a revolutionary supercar experience.",
+                type: "japanese",
+                color: "#E4002B",
+                image: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 15,
+                name: "Toyota GR Supra",
+                price: "$43,540",
+                specs: ["3.0L I6", "382 HP", "3.9s 0-60"],
+                description: "The GR Supra delivers pure sports car performance with precise handling and exhilarating acceleration.",
+                type: "japanese",
+                color: "#FF4500",
+                image: "https://images.unsplash.com/photo-1627335050929-4d26137421d0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 16,
+                name: "Mazda MX-5 Miata",
+                price: "$26,830",
+                specs: ["2.0L I4", "181 HP", "6.5s 0-60"],
+                description: "The world's best-selling roadster delivers pure driving joy with its lightweight design and perfect balance.",
+                type: "japanese",
+                color: "#E4002B",
+                image: "https://images.unsplash.com/photo-1593941707882-a5bba5331b56?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            },
+            {
+                id: 17,
+                name: "Bugatti Chiron",
+                price: "$3,000,000",
+                specs: ["8.0L W16", "1500 HP", "2.4s 0-60"],
+                description: "The Chiron is the most powerful, fastest and most exclusive production super sports car in Bugatti's history.",
+                type: "supercar",
+                color: "#0047AB",
+                image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 18,
+                name: "Koenigsegg Jesko",
+                price: "$3,000,000",
+                specs: ["5.0L V8", "1600 HP", "2.5s 0-60"],
+                description: "The Jesko is focused on achieving maximum cornering performance, with extreme downforce and precision.",
+                type: "supercar",
+                color: "#000000",
+                image: "https://images.unsplash.com/photo-1626668893636-4237657c4105?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 19,
+                name: "Pagani Huayra",
+                price: "$3,400,000",
+                specs: ["6.0L V12", "730 HP", "2.8s 0-60"],
+                description: "The Huayra represents a new level of automotive art, combining breathtaking design with extreme performance.",
+                type: "supercar",
+                color: "#C0C0C0",
+                image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1064&q=80"
+            },
+            {
+                id: 20,
+                name: "Lotus Evija",
+                price: "$2,300,000",
+                specs: ["Electric", "2000 HP", "2.9s 0-60"],
+                description: "The Evija is Lotus's first all-electric hypercar, delivering unprecedented performance with zero emissions.",
+                type: "supercar",
+                color: "#8A2BE2",
+                image: "https://images.unsplash.com/photo-1563720223485-884b8ce8b9db?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80"
+            }
+        ];
+
+        // Generate car cards
+        const carsContainer = document.getElementById('carsContainer');
+        
+        function generateCarCards(carsToShow) {
+            carsContainer.innerHTML = '';
+            
+            carsToShow.forEach(car => {
+                const carCard = document.createElement('div');
+                carCard.className = 'car-card';
+                carCard.innerHTML = `
+                    <div class="car-view">
+                        <img src="${car.image}" alt="${car.name}" class="car-image">
+                        <div class="car-overlay">
+                            <div class="car-color" style="background-color: ${car.color}"></div>
+                            <span>${car.color}</span>
+                        </div>
+                    </div>
+                    <div class="car-details">
+                        <div class="car-name">
+                            <span>${car.name}</span>
+                            <span class="car-price">${car.price}</span>
+                        </div>
+                        <div class="car-specs">
+                            ${car.specs.map(spec => `<div class="spec">${spec}</div>`).join('')}
+                        </div>
+                        <p class="car-description">${car.description}</p>
+                        <button class="view-btn">View Details</button>
+                    </div>
+                `;
+                carsContainer.appendChild(carCard);
+                
+                // Add hover effect for images
+                const carImage = carCard.querySelector('.car-image');
+                carCard.addEventListener('mousemove', (e) => {
+                    const rect = carCard.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateY = (x - centerX) / 20;
+                    const rotateX = (centerY - y) / 20;
+                    
+                    carImage.style.transform = `scale(1.1) rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+                });
+                
+                carCard.addEventListener('mouseleave', () => {
+                    carImage.style.transform = 'scale(1) rotateY(0) rotateX(0)';
+                });
+            });
+        }
+        
+        // Initialize with all cars
+        generateCarCards(cars);
+        
+        // Filter functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                const filter = button.textContent;
+                let filteredCars = cars;
+                
+                if (filter !== 'All Cars') {
+                    if (filter === 'Supercars') {
+                        filteredCars = cars.filter(car => car.type === 'supercar');
+                    } else if (filter === 'Muscle Cars') {
+                        filteredCars = cars.filter(car => car.type === 'muscle');
+                    } else if (filter === 'Luxury Sports') {
+                        filteredCars = cars.filter(car => car.type === 'luxury');
+                    } else if (filter === 'Japanese') {
+                        filteredCars = cars.filter(car => car.type === 'japanese');
+                    }
+                }
+                
+                generateCarCards(filteredCars);
+            });
+        });
+    </script>
+</body>
+</html>
